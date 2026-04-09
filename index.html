@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双曲面 vs 弧齿锥 主减速齿轮对比 · 汽车理论</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap');
+:root{
+  --bg:#07101a;--surf:#0d1b28;--surf2:#132230;--surf3:#1a2d3e;
+  --ink:#d6e8f8;--ink2:#8db8d8;--ink3:#456080;
+  --hyp:#f0a030;--hyp2:#ffd080;--hyp-bg:#1a0e00;--hyp-dim:#604010;
+  --bev:#2ec8e8;--bev2:#80e8ff;--bev-bg:#001828;--bev-dim:#106080;
+  --green:#38e080;--red:#ff5850;--violet:#c080ff;
+  --rule:#152030;--rule2:#0e1a26;
+  --mono:'JetBrains Mono',monospace;
+  --serif:'Noto Serif SC',serif;
+  --sans:'Noto Sans SC',sans-serif;
+  --r:6px;--r2:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ══ STEP CALCULATOR (added) ══ */
+.calc-wrap{background:#040c18;border-top:2px solid #1e3550;padding:24px 28px 32px}
+.calc-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:#fff;
+  display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.calc-tag{font-family:var(--mono);font-size:.75rem;font-weight:400;
+  background:#0a1e30;border:1px solid #1e3550;color:var(--ink3);
+  padding:3px 9px;border-radius:4px}
+.calc-cols{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:18px}
+@media(max-width:860px){.calc-cols{grid-template-columns:1fr}}
+.calc-panel{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);padding:16px}
+.cp-hdr{font-size:.82rem;font-weight:700;color:var(--ink3);letter-spacing:.07em;
+  margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.cp-dot{width:7px;height:7px;border-radius:50%}
+.mode-row{display:flex;gap:6px;margin-bottom:14px}
+.mbt{flex:1;padding:8px 4px;border-radius:var(--r);font-size:.85rem;font-weight:700;
+  cursor:pointer;border:1px solid;text-align:center;font-family:var(--sans);transition:.15s}
+.mbt.m-hyp{background:var(--hyp-bg);border-color:var(--hyp);color:var(--hyp)}
+.mbt.m-bev{background:var(--bev-bg);border-color:var(--bev);color:var(--bev)}
+.mbt.m-both{background:#10103a;border-color:#8888ff;color:#ccccff}
+.mbt.m-off{background:var(--surf2);border-color:var(--rule);color:var(--ink3)}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ir{display:flex;flex-direction:column;gap:4px}
+.il{font-size:.84rem;color:var(--ink2);font-weight:600}
+.il em{font-family:var(--mono);font-size:.76rem;color:var(--ink3);font-style:normal}
+.ii{background:#070e1a;border:1px solid var(--rule);border-radius:var(--r);
+  padding:8px 10px;font-family:var(--mono);font-size:1.05rem;font-weight:700;
+  color:#4da8ff;width:100%;outline:none}
+.ii.hyp-c{color:var(--hyp)}.ii.bev-c{color:var(--bev)}.ii:focus{border-color:#4da8ff}
+.hint-box{background:#040c14;border-radius:var(--r);padding:8px 10px;
+  font-family:var(--mono);font-size:.78rem;color:var(--ink3);line-height:1.9;margin-bottom:10px}
+.go-btn{width:100%;padding:12px 0;border-radius:var(--r);font-size:.95rem;font-weight:700;
+  cursor:pointer;border:1px solid var(--hyp);
+  background:linear-gradient(90deg,#1a0e00,#251500);color:var(--hyp);
+  font-family:var(--sans);transition:.15s}
+.go-btn:hover{background:linear-gradient(90deg,#2a1600,#3a2000)}
+/* result */
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:36px 20px;color:var(--ink3);font-size:.9rem;text-align:center}
+.ph-ico{font-size:2.2rem;opacity:.3}
+.sb{background:#040c14;border-radius:var(--r);padding:14px 16px;
+  margin-bottom:10px;border-left:3px solid transparent}
+.sb.s-hyp{border-left-color:var(--hyp)}.sb.s-bev{border-left-color:var(--bev)}
+.sb.s-sum{border-left-color:#8888ff}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.85rem;font-weight:700;font-family:var(--mono);flex-shrink:0}
+.sn.sn-h{background:var(--hyp-bg);border:1px solid var(--hyp);color:var(--hyp)}
+.sn.sn-b{background:var(--bev-bg);border:1px solid var(--bev);color:var(--bev)}
+.sn.sn-s{background:#10103a;border:1px solid #8888ff;color:#aaaaff}
+.sd{font-size:.88rem;font-weight:700;color:var(--ink2)}
+.sf{font-family:var(--mono);font-size:.82rem;color:var(--ink3);
+  background:#060e18;border-radius:4px;padding:5px 9px;margin-bottom:5px}
+.sw{font-family:var(--mono);font-size:.88rem;color:var(--ink3);line-height:2}
+.sw b{color:var(--ink)}.sw .hy{color:var(--hyp2);font-size:1rem}
+.sw .bv{color:var(--bev2);font-size:1rem}.sw .sm{color:#ccccff;font-size:1rem}
+.rb{display:flex;justify-content:space-between;align-items:center;
+  background:#060e18;border-radius:var(--r);padding:9px 13px;margin-top:7px}
+.rl{font-size:.85rem;color:var(--ink3)}.rv{font-family:var(--mono);font-size:1.35rem;font-weight:700}
+.rv.hy{color:var(--hyp)}.rv.bv{color:var(--bev)}.rv.sm{color:#ccccff}
+.sum-tbl{background:#060e18;border-radius:var(--r);overflow:hidden;margin-top:6px}
+.str{display:flex;justify-content:space-between;padding:6px 12px;
+  border-bottom:1px solid rgba(255,255,255,.05);font-size:.88rem}
+.str:last-child{border:none}
+.str span:first-child{color:var(--ink3)}.str span:last-child{font-family:var(--mono);font-weight:700}
+.warn-box{background:#1a0900;border:1px solid #c04000;border-radius:var(--r);
+  padding:7px 10px;margin-top:4px;font-size:.82rem;color:#ff8844}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;min-height:100%}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#1e3550;border-radius:2px}
+
+/* ── HEADER ── */
+.hdr{
+  background:linear-gradient(135deg,#040a14,#091828);
+  border-bottom:1px solid #152840;padding:14px 26px;
+  display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;
+}
+.hdr-icon{font-size:1.9rem;filter:drop-shadow(0 0 14px rgba(240,160,48,.5))}
+.hdr h1{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:#fff}
+.hdr-sub{font-size:.88rem;color:rgba(255,255,255,.45);margin-top:2px;font-family:var(--mono)}
+.hdr-badges{margin-left:auto;display:flex;gap:8px}
+.hdr-badge{padding:5px 14px;border-radius:20px;font-family:var(--mono);font-size:.9rem;font-weight:700}
+.hdr-badge.hyp{background:var(--hyp-bg);border:1px solid var(--hyp);color:var(--hyp)}
+.hdr-badge.bev{background:var(--bev-bg);border:1px solid var(--bev);color:var(--bev)}
+
+/* ── FORMULA BANNER ── */
+.fmls{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;
+  background:#060e18;border-bottom:1px solid var(--rule);padding:10px 26px;gap:10px}
+.fml-card{background:var(--surf);border-radius:var(--r2);padding:10px 16px;
+  display:flex;align-items:center;gap:12px}
+.fml-card.hyp{border:1px solid var(--hyp-dim);border-left:3px solid var(--hyp)}
+.fml-card.bev{border:1px solid var(--bev-dim);border-left:3px solid var(--bev)}
+.fml-label{font-size:.84rem;font-weight:700;letter-spacing:.06em;margin-bottom:3px}
+.fml-label.hyp{color:var(--hyp)}.fml-label.bev{color:var(--bev)}
+.fml-eq{font-family:var(--mono);font-size:1.05rem;color:var(--ink);white-space:nowrap}
+.fml-eq b{font-weight:700}
+.fml-eq .hyp{color:var(--hyp)}.fml-eq .bev{color:var(--bev)}
+.fml-sep{display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;color:var(--ink3)}
+
+/* ── MAIN LAYOUT ── */
+.main{display:grid;grid-template-columns:320px 1fr 320px;gap:0;min-height:calc(100vh - 110px)}
+.panel{padding:14px;overflow-y:auto;background:#09141e}
+.panel.mid{background:var(--bg);border-left:1px solid var(--rule);border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;gap:14px;padding:16px}
+
+/* ── INPUTS ── */
+.group{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden;margin-bottom:10px}
+.g-hdr{background:#060f1a;padding:9px 13px;border-bottom:1px solid var(--rule);
+  font-size:.86rem;font-weight:700;color:var(--ink3);letter-spacing:.07em;display:flex;align-items:center;gap:7px}
+.g-hdr .dot{width:7px;height:7px;border-radius:50%}
+.prow{padding:9px 12px}
+.prow+.prow{border-top:1px solid var(--rule2)}
+.plbl{display:flex;justify-content:space-between;margin-bottom:5px}
+.plbl-n{font-size:.9rem;color:var(--ink2);font-weight:600}
+.plbl-u{font-size:.8rem;color:var(--ink3);font-family:var(--mono)}
+.row2{display:flex;align-items:center;gap:8px}
+.sl{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--sl-col,#4da8ff) var(--pct,50%),#152840 var(--pct,50%));
+  outline:none;cursor:pointer}
+.sl::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:var(--sl-col,#4da8ff);box-shadow:0 0 8px color-mix(in srgb,var(--sl-col,#4da8ff) 60%,transparent);cursor:pointer}
+.num{width:78px;background:#080f1a;border:1px solid var(--rule);border-radius:var(--r);
+  padding:5px 7px;font-family:var(--mono);font-size:1rem;font-weight:700;
+  color:var(--sl-col,#4da8ff);text-align:center;outline:none}
+.num:focus{border-color:var(--sl-col,#4da8ff)}
+.range-hint{display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink3);font-family:var(--mono);margin-top:3px}
+
+/* ── COMPARISON CARDS ── */
+.cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-card{border-radius:var(--r2);padding:13px 14px}
+.cmp-card.hyp{background:linear-gradient(135deg,#120900,#1a1200);border:1px solid var(--hyp-dim)}
+.cmp-card.bev{background:linear-gradient(135deg,#001020,#001828);border:1px solid var(--bev-dim)}
+.cmp-title{font-size:.88rem;font-weight:700;letter-spacing:.06em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.cmp-title.hyp{color:var(--hyp)}.cmp-title.bev{color:var(--bev)}
+.cmp-row2{display:flex;justify-content:space-between;align-items:baseline;
+  padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.cmp-row2:last-child{border:none}
+.cmp-k{font-size:.84rem;color:var(--ink3)}
+.cmp-v{font-family:var(--mono);font-size:1.05rem;font-weight:700}
+.cmp-v.hyp{color:var(--hyp)}.cmp-v.bev{color:var(--bev)}
+.cmp-v.good{color:var(--green)}.cmp-v.neutral{color:var(--ink2)}
+
+/* ── ADVANTAGE PILLS ── */
+.adv-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.adv-pill{padding:4px 12px;border-radius:20px;font-size:.86rem;font-weight:700;
+  border:1px solid;display:flex;align-items:center;gap:5px}
+.adv-pill.hyp{background:var(--hyp-bg);border-color:var(--hyp);color:var(--hyp)}
+.adv-pill.bev{background:var(--bev-bg);border-color:var(--bev);color:var(--bev)}
+.adv-pill.neu{background:#0a1820;border-color:var(--rule);color:var(--ink3)}
+
+/* ── CANVAS BOXES ── */
+.cbox{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);padding:14px;overflow:hidden}
+.cbox-title{font-size:.92rem;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-bottom:10px;
+  display:flex;align-items:center;gap:8px}
+.cbox-title .tag{font-family:var(--mono);font-size:.8rem;background:#081420;
+  color:var(--ink3);padding:2px 7px;border-radius:4px;border:1px solid var(--rule);font-weight:400}
+canvas{display:block;width:100%;border-radius:4px}
+
+/* ── FR VEHICLE SECTION ── */
+.vehicle-wrap{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);padding:14px}
+.vehicle-title{font-size:.78rem;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px}
+
+/* ── RIGHT PANEL INFO CARDS ── */
+.info-card{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);
+  padding:12px 14px;margin-bottom:10px}
+.info-title{font-size:.88rem;font-weight:700;color:var(--ink3);letter-spacing:.07em;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px}
+.info-body{font-size:.9rem;color:var(--ink3);line-height:1.8}
+.info-body b{color:var(--ink2)}
+.delta-box{background:#040c14;border-radius:var(--r);padding:10px 12px;margin-top:8px}
+.delta-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.delta-label{font-size:.84rem;color:var(--ink3)}
+.delta-val{font-family:var(--mono);font-size:1.05rem;font-weight:700}
+
+/* ── K VISUAL ── */
+.k-vis{display:flex;align-items:center;gap:8px;margin:8px 0;
+  background:#040c14;border-radius:var(--r);padding:8px 12px}
+.k-bar-wrap{flex:1;height:10px;background:#0a1828;border-radius:5px;overflow:hidden}
+.k-bar{height:100%;border-radius:5px;transition:width .3s;background:linear-gradient(90deg,var(--bev),var(--hyp))}
+
+/* ── SWITCH ── */
+.btn-grp{display:flex;gap:4px;margin-bottom:10px}
+.btn-opt{flex:1;padding:7px 8px;border-radius:4px;font-size:.88rem;font-weight:700;
+  cursor:pointer;border:1px solid;transition:.15s;text-align:center}
+user-select: none
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="hdr">
+  <div class="hdr-icon">⚙️</div>
+  <div>
+    <h1>双曲面齿轮 vs 弧齿锥齿轮 — 主减速比对比分析</h1>
+    <div class="hdr-sub">式5-2 · 式5-3 · 传动比 · 齿轮尺寸 · 离地间隙 · 综合性能 · 《汽车设计》第6版</div>
+  </div>
+  <div class="hdr-badges">
+    <div class="hdr-badge hyp">双曲面 Hypoid</div>
+    <div class="hdr-badge bev">弧齿锥 Spiral Bevel</div>
+  </div>
+</div>
+
+<!-- ═══ FORMULA BANNER ═══ -->
+<div class="fmls">
+  <div class="fml-card hyp">
+    <div>
+      <div class="fml-label hyp">双曲面齿轮（式5-2）</div>
+      <div class="fml-eq">
+        i₀h = F₂r₂/(F₁r₁) = (r₂cosβ₂)/(r₁cosβ₁) = <b class="hyp">K·r₂/r₁</b>
+      </div>
+      <div style="font-size:.8rem;color:var(--ink3);margin-top:6px;font-family:var(--mono);line-height:1.9">
+        K = cosβ₂/cosβ₁ &gt; 1（β₁&gt;β₂），典型值 1.25 ~ 1.50<br>
+        <span style="color:var(--hyp)">双曲面：</span>β₁（主动轮）45°~55°，β₂（从动轮）25°~35°<br>
+        <span style="color:#aaa">β₁=45°, β₂=27° → K≈1.25 &nbsp;|&nbsp; β₁=50°, β₂=30° → K≈1.35 &nbsp;|&nbsp; β₁=55°, β₂=33° → K≈1.50</span><br>
+        <span style="color:var(--bev)">弧齿锥：</span>β₁ = β₂ = 25°~35°（共轴，螺旋角相等），K = 1
+      </div>
+    </div>
+  </div>
+  <div class="fml-sep">VS</div>
+  <div class="fml-card bev">
+    <div>
+      <div class="fml-label bev">弧齿锥齿轮（式5-3）</div>
+      <div class="fml-eq">
+        i₀t = <b class="bev">r₂ / r₁</b>
+      </div>
+      <div style="font-size:.69rem;color:var(--ink3);margin-top:4px;font-family:var(--mono)">
+        传动比 = 从动/主动齿轮分度圆半径之比
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+<!-- ══ LEFT: INPUTS ══ -->
+<div class="panel">
+
+  <div class="group">
+    <div class="g-hdr"><div class="dot" style="background:#f0a030"></div>目标传动比 / 双曲面系数</div>
+    <div class="prow">
+      <div class="plbl"><span class="plbl-n">目标主减速比 i₀</span><span class="plbl-u">—</span></div>
+      <div class="row2">
+        <input type="range" class="sl" id="sl_i0" min="2.5" max="9.0" step="0.05" value="4.1"
+          style="--sl-col:#f0a030" oninput="syncN('i0',this.value);go()">
+        <input type="number" class="num" id="n_i0" value="4.1" step="0.05"
+          style="--sl-col:#f0a030" oninput="syncS('i0',this.value);go()">
+      </div>
+      <div class="range-hint"><span>2.5</span><span>9.0</span></div>
+    </div>
+    <div class="prow">
+      <div class="plbl">
+        <span class="plbl-n">双曲面系数 K = cosβ₂/cosβ₁</span>
+        <span class="plbl-u">β₁&gt;β₂ → K&gt;1</span>
+      </div>
+      <div class="row2">
+        <input type="range" class="sl" id="sl_K" min="1.10" max="1.60" step="0.01" value="1.35"
+          style="--sl-col:#f0a030" oninput="syncN('K',this.value);go()">
+        <input type="number" class="num" id="n_K" value="1.35" step="0.01"
+          style="--sl-col:#f0a030" oninput="syncS('K',this.value);go()">
+      </div>
+      <div class="range-hint"><span>1.10（小螺旋角差）</span><span>1.60（大螺旋角差）</span></div>
+      <!-- K visual bar -->
+      <div class="k-vis">
+        <span style="font-size:.82rem;color:var(--bev);font-family:var(--mono)">弧齿锥</span>
+        <div class="k-bar-wrap"><div class="k-bar" id="k_bar" style="width:50%"></div></div>
+        <span style="font-size:.82rem;color:var(--hyp);font-family:var(--mono)">双曲面</span>
+      </div>
+      <div style="text-align:center;font-family:var(--mono);font-size:.9rem;color:var(--ink3)">
+        双曲面传动比 = 弧齿锥传动比 × <span id="k_show" style="color:var(--hyp);font-weight:700">K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="g-hdr"><div class="dot" style="background:var(--bev)"></div>主动齿轮（小齿轮）参数</div>
+    <div class="prow">
+      <div style="font-size:.86rem;color:var(--ink3);margin-bottom:8px">
+        选择固定量：
+      </div>
+      <div class="btn-grp" id="fix_mode">
+        <div class="btn-opt" id="fix_r1" style="border-color:var(--bev);background:#001828;color:var(--bev)"
+          onclick="setFixMode('r1')">固定 r₁（主动轮）</div>
+        <div class="btn-opt" id="fix_r2" style="border-color:var(--rule);background:var(--surf2);color:var(--ink3)"
+          onclick="setFixMode('r2')">固定 r₂（从动轮相同）</div>
+      </div>
+      <div id="r1_row">
+        <div class="plbl"><span class="plbl-n">主动轮分度圆半径 r₁</span><span class="plbl-u">mm</span></div>
+        <div class="row2">
+          <input type="range" class="sl" id="sl_r1" min="20" max="80" step="0.5" value="38"
+            style="--sl-col:var(--bev)" oninput="syncN('r1',this.value);go()">
+          <input type="number" class="num" id="n_r1" value="38" step="0.5"
+            style="--sl-col:var(--bev)" oninput="syncS('r1',this.value);go()">
+        </div>
+        <div class="range-hint"><span>20 mm</span><span>80 mm</span></div>
+      </div>
+      <div id="r2_row" style="display:none">
+        <div class="plbl"><span class="plbl-n">从动轮分度圆半径 r₂</span><span class="plbl-u">mm</span></div>
+        <div class="row2">
+          <input type="range" class="sl" id="sl_r2" min="60" max="250" step="1" value="156"
+            style="--sl-col:var(--bev)" oninput="syncN('r2',this.value);go()">
+          <input type="number" class="num" id="n_r2" value="156" step="1"
+            style="--sl-col:var(--bev)" oninput="syncS('r2',this.value);go()">
+        </div>
+        <div class="range-hint"><span>60 mm</span><span>250 mm</span></div>
+        <div style="margin-top:6px;font-size:.78rem;color:var(--ink3);line-height:1.7;background:#040c14;border-radius:var(--r);padding:7px 10px">
+          两种齿轮从动轮 r₂ 相同，差异体现在<b style="color:var(--hyp)">主动轮 r₁</b> 上：<br>
+          双曲面 r₁ = K·r₂/i₀，弧齿锥 r₁ = r₂/i₀，前者大 K 倍
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="g-hdr"><div class="dot" style="background:var(--green)"></div>桥壳 / 整车参数</div>
+    <div class="prow">
+      <div class="plbl"><span class="plbl-n">齿轮壳体壁厚余量 δ</span><span class="plbl-u">mm</span></div>
+      <div class="row2">
+        <input type="range" class="sl" id="sl_d" min="15" max="35" step="1" value="24"
+          style="--sl-col:var(--green)" oninput="syncN('d',this.value);go()">
+        <input type="number" class="num" id="n_d" value="24" step="1"
+          style="--sl-col:var(--green)" oninput="syncS('d',this.value);go()">
+      </div>
+      <div class="range-hint"><span>15 mm</span><span>35 mm</span></div>
+    </div>
+  </div>
+
+  <!-- 典型案例快选 -->
+  <div class="group">
+    <div class="g-hdr"><div class="dot" style="background:var(--violet)"></div>典型案例快速加载</div>
+    <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px">
+      <button onclick="loadPreset(4.1,1.35,38)" style="padding:7px;border-radius:var(--r);
+        border:1px solid var(--rule);background:var(--surf2);color:var(--ink2);
+        font-size:.88rem;cursor:pointer;text-align:left;transition:.15s"
+        onmouseover="this.style.borderColor='var(--hyp)';this.style.color='var(--hyp)'"
+        onmouseout="this.style.borderColor='var(--rule)';this.style.color='var(--ink2)'">
+        📌 FR乘用车示例：i₀=4.1，K=1.35，r₁=38mm
+      </button>
+      <button onclick="loadPreset(5.83,1.30,32)" style="padding:7px;border-radius:var(--r);
+        border:1px solid var(--rule);background:var(--surf2);color:var(--ink2);
+        font-size:.88rem;cursor:pointer;text-align:left;transition:.15s"
+        onmouseover="this.style.borderColor='var(--bev)';this.style.color='var(--bev)'"
+        onmouseout="this.style.borderColor='var(--rule)';this.style.color='var(--ink2)'">
+        🚌 商用车示例：i₀=5.83，K=1.30，r₁=32mm
+      </button>
+      <button onclick="loadPreset(3.5,1.45,45)" style="padding:7px;border-radius:var(--r);
+        border:1px solid var(--rule);background:var(--surf2);color:var(--ink2);
+        font-size:.88rem;cursor:pointer;text-align:left;transition:.15s"
+        onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+        onmouseout="this.style.borderColor='var(--rule)';this.style.color='var(--ink2)'">
+        🏎 高速乘用车：i₀=3.5，K=1.45，r₁=45mm
+      </button>
+    </div>
+  </div>
+
+</div><!-- /left -->
+
+<!-- ══ MID: VISUALS ══ -->
+<div class="panel mid">
+
+  <!-- 数值对比卡片 -->
+  <div class="cmp-row">
+    <div class="cmp-card hyp">
+      <div class="cmp-title hyp">⚙ 双曲面齿轮 Hypoid</div>
+      <div class="cmp-row2">
+        <span class="cmp-k">传动比公式</span>
+        <span class="cmp-v hyp">K · r₂/r₁</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">i₀h = K · r₂/r₁</span>
+        <span class="cmp-v hyp" id="v_hyp_i0">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">主动轮半径 r₁</span>
+        <span class="cmp-v hyp" id="v_hyp_r1">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">从动轮半径 r₂</span>
+        <span class="cmp-v hyp" id="v_hyp_r2">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">从动轮直径 2r₂</span>
+        <span class="cmp-v hyp" id="v_hyp_d2">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">桥壳最低点高</span>
+        <span class="cmp-v good" id="v_hyp_h">—</span>
+      </div>
+    </div>
+    <div class="cmp-card bev">
+      <div class="cmp-title bev">⚙ 弧齿锥齿轮 Spiral Bevel</div>
+      <div class="cmp-row2">
+        <span class="cmp-k">传动比公式</span>
+        <span class="cmp-v bev">r₂/r₁</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">i₀t = r₂/r₁</span>
+        <span class="cmp-v bev" id="v_bev_i0">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">主动轮半径 r₁</span>
+        <span class="cmp-v bev" id="v_bev_r1">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">从动轮半径 r₂</span>
+        <span class="cmp-v bev" id="v_bev_r2">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">从动轮直径 2r₂</span>
+        <span class="cmp-v bev" id="v_bev_d2">—</span>
+      </div>
+      <div class="cmp-row2">
+        <span class="cmp-k">桥壳最低点高</span>
+        <span class="cmp-v neutral" id="v_bev_h">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 齿轮尺寸对比图 -->
+  <div class="cbox">
+    <div class="cbox-title">
+      从动齿轮尺寸对比（等比例绘制）
+      <span class="tag">相同 i₀ 下从动轮尺寸差异</span>
+    </div>
+    <canvas id="cv_gears" height="300"></canvas>
+  </div>
+
+  <!-- 桥壳剖面 / 离地间隙图 -->
+  <div class="cbox">
+    <div class="cbox-title">
+      桥壳 & 离地间隙剖面（侧视示意）
+      <span class="tag">地面 → 轴线高度对比</span>
+    </div>
+    <canvas id="cv_axle" height="270"></canvas>
+  </div>
+
+  <!-- 主动轮尺寸对比 -->
+  <div class="cbox">
+    <div class="cbox-title">
+      主动齿轮（小齿轮）尺寸对比
+      <span class="tag">双曲面主动轮更大 → 轴颈粗 → 支承刚度高</span>
+    </div>
+    <canvas id="cv_pinion" height="230"></canvas>
+  </div>
+
+</div><!-- /mid -->
+
+<!-- ══ RIGHT: ANALYSIS ══ -->
+<div class="panel">
+
+  <!-- 差值汇总 -->
+  <div class="info-card">
+    <div class="info-title">📊 关键差值（双曲面 vs 弧齿锥）</div>
+    <div class="delta-box">
+      <div class="delta-row">
+        <span class="delta-label">从动轮半径节省 Δr₂</span>
+        <span class="delta-val" id="d_dr2" style="color:var(--green)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">从动轮直径节省 Δ2r₂</span>
+        <span class="delta-val" id="d_dd2" style="color:var(--green)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">从动轮半径比 r₂_bev / r₂_hyp</span>
+        <span class="delta-val" id="d_ratio" style="color:var(--hyp)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">离地间隙提升 Δh</span>
+        <span class="delta-val" id="d_dh" style="color:var(--green)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">主动轮半径优势 Δr₁</span>
+        <span class="delta-val" id="d_dr1" style="color:var(--hyp)">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-title">🔑 K 系数的物理意义</div>
+    <div class="info-body">
+      K = cosβ₂/cosβ₁，因 β₁&gt;β₂，故 <b>K&gt;1</b>。<br><br>
+      相同 r₂/r₁ 下：<br>
+      <b style="color:var(--hyp)">i₀h = K × i₀t</b>，双曲面传动比更大。<br><br>
+      反之，相同 i₀ 要求下：<br>
+      双曲面从动轮 r₂ 可缩小为弧齿锥的 <b id="k_pct_text" style="color:var(--green)">—</b>，节省空间。<br>
+      双曲面主动轮 r₁ 可放大为弧齿锥的 <b id="k_r1_text" style="color:var(--hyp)">—</b>，提高刚度。
+    </div>
+    <!-- β角典型参考值 -->
+    <div style="margin-top:10px;background:#040c14;border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:.82rem">
+      <div style="color:var(--ink2);font-weight:700;margin-bottom:6px;font-size:.86rem">β₁、β₂ 典型角度参考</div>
+      <div style="color:var(--bev);margin-bottom:4px">弧齿锥齿轮（β₁ = β₂，K = 1）</div>
+      <div style="color:var(--ink3);margin-bottom:8px;padding-left:8px">螺旋角 β = 25°~35°（主从动轮相等）</div>
+      <div style="color:var(--hyp);margin-bottom:4px">双曲面齿轮（β₁ &gt; β₂，K &gt; 1）</div>
+      <div style="color:var(--ink3);padding-left:8px;line-height:2">
+        β₁（主动轮）= 45°~55°，常用 48°~52°<br>
+        β₂（从动轮）= 25°~35°，常用 28°~33°<br>
+        <span style="color:#888">—————————————————</span><br>
+        β₁=45°, β₂=27° → K ≈ <b style="color:var(--hyp)">1.25</b><br>
+        β₁=50°, β₂=30° → K ≈ <b style="color:var(--hyp)">1.35</b><br>
+        β₁=53°, β₂=30° → K ≈ <b style="color:var(--hyp)">1.44</b><br>
+        β₁=55°, β₂=33° → K ≈ <b style="color:var(--hyp)">1.50</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- 优势对比 -->
+  <div class="info-card">
+    <div class="info-title">⚖️ 综合优势对比</div>
+    <div style="display:flex;flex-direction:column;gap:7px;font-size:.88rem">
+
+      <div style="border-radius:var(--r);overflow:hidden;border:1px solid var(--rule)">
+        <div style="background:#1a0e00;padding:7px 10px;color:var(--hyp);font-weight:700;font-size:.88rem">
+          双曲面齿轮优势
+        </div>
+        <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px">
+          <div style="color:var(--ink3)">✅ 更小的从动轮 → 桥壳低 → 离地间隙大</div>
+          <div style="color:var(--ink3)">✅ 更大的主动轮 → 轴颈粗 → 支承刚度高</div>
+          <div style="color:var(--ink3)">✅ 传动轴可降低 → 重心降低</div>
+          <div style="color:var(--ink3)">✅ 可实现更大传动比（同等尺寸）</div>
+          <div style="color:var(--ink3)">✅ 乘用车FR驱动的首选方案</div>
+        </div>
+      </div>
+
+      <div style="border-radius:var(--r);overflow:hidden;border:1px solid var(--rule)">
+        <div style="background:#001828;padding:7px 10px;color:var(--bev);font-weight:700;font-size:.88rem">
+          弧齿锥齿轮优势
+        </div>
+        <div style="padding:8px 10px;display:flex;flex-direction:column;gap:5px">
+          <div style="color:var(--ink3)">✅ 制造工艺相对简单</div>
+          <div style="color:var(--ink3)">✅ 无轴线偏置，装配对中简单</div>
+          <div style="color:var(--ink3)">✅ 传动效率略高（无偏置摩擦）</div>
+          <div style="color:var(--ink3)">✅ 重型商用车、工程机械常用</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 传动比区间分析 -->
+  <div class="info-card">
+    <div class="info-title">📐 等效传动比分析</div>
+    <div class="info-body">
+      当 r₂/r₁ 固定时：<br>
+      <span style="color:var(--bev)">弧齿锥 i₀t = r₂/r₁</span><br>
+      <span style="color:var(--hyp)">双曲面 i₀h = K × r₂/r₁</span><br><br>
+      K = 1.25~1.50 意味着：<br>
+      同等尺寸，双曲面能获得 <b style="color:var(--hyp)">25%~50%</b> 更大的传动比。
+    </div>
+    <div class="delta-box" style="margin-top:8px">
+      <div class="delta-row">
+        <span class="delta-label">当前 r₂/r₁（弧齿锥基础比）</span>
+        <span class="delta-val" id="d_base_ratio" style="color:var(--bev)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">弧齿锥 i₀t（=基础比）</span>
+        <span class="delta-val" id="d_bev_eq" style="color:var(--bev)">—</span>
+      </div>
+      <div class="delta-row">
+        <span class="delta-label">双曲面 i₀h（=K×基础比）</span>
+        <span class="delta-val" id="d_hyp_eq" style="color:var(--hyp)">—</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /right -->
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════════════════════════
+     ★ 步骤计算器  (独立区块，不影响上方比较功能)
+══════════════════════════════════════════════════════ -->
+<div class="calc-wrap">
+  <div class="calc-title">
+    🔢 步骤计算器
+    <span class="calc-tag">独立输入 r₁ · r₂ · β₁ · β₂ → 逐步推算传动比</span>
+    <span class="calc-tag" style="color:var(--hyp)">式5-2 双曲面</span>
+    <span class="calc-tag" style="color:var(--bev)">式5-3 弧齿锥</span>
+  </div>
+  <div class="calc-cols">
+
+    <!-- 左：输入 -->
+    <div class="calc-panel">
+      <div class="cp-hdr"><div class="cp-dot" style="background:var(--hyp)"></div>输入参数</div>
+
+      <!-- 计算类型 -->
+      <div class="mode-row">
+        <div class="mbt m-hyp" id="cb_hyp"  onclick="cSetMode('hyp')">⚙ 双曲面</div>
+        <div class="mbt m-off" id="cb_bev"  onclick="cSetMode('bev')">⚙ 弧齿锥</div>
+        <div class="mbt m-off" id="cb_both" onclick="cSetMode('both')">⚖ 两者对比</div>
+      </div>
+
+      <!-- r₁ r₂ -->
+      <div class="ig">
+        <div class="ir">
+          <div class="il">主动轮半径 r₁ <em>(mm)</em></div>
+          <input class="ii" id="ci_r1" type="number" value="35" step="0.5" min="1" oninput="cClearOut()">
+        </div>
+        <div class="ir">
+          <div class="il">从动轮半径 r₂ <em>(mm)</em></div>
+          <input class="ii" id="ci_r2" type="number" value="140" step="0.5" min="1" oninput="cClearOut()">
+        </div>
+      </div>
+
+      <!-- β₁ β₂ (双曲面/both时显示) -->
+      <div id="ci_betas">
+        <div class="ig">
+          <div class="ir">
+            <div class="il">主动轮螺旋角 β₁ <em>(°)</em></div>
+            <input class="ii hyp-c" id="ci_b1" type="number" value="50" step="0.5" min="0" max="89" oninput="cClearOut()">
+          </div>
+          <div class="ir">
+            <div class="il">从动轮螺旋角 β₂ <em>(°)</em></div>
+            <input class="ii hyp-c" id="ci_b2" type="number" value="25" step="0.5" min="0" max="89" oninput="cClearOut()">
+          </div>
+        </div>
+        <div class="hint-box">
+          双曲面要求 β₁ &gt; β₂（主动轮螺旋角更大），K = cosβ₂/cosβ₁ &gt; 1<br>
+          弧齿锥：β₁ = β₂，K = 1，传动比 = r₂/r₁
+        </div>
+      </div>
+
+      <!-- 公式提示 -->
+      <div class="hint-box" id="ci_fhint">
+        <span style="color:var(--hyp)">【式5-2 双曲面】</span> K = cosβ₂/cosβ₁，i₀h = K·r₂/r₁<br>
+        <span style="color:var(--bev)">【式5-3 弧齿锥】</span> K = 1，i₀t = r₂/r₁
+      </div>
+
+      <button class="go-btn" onclick="cCalc()">▶ 开始逐步计算</button>
+    </div>
+
+    <!-- 右：输出 -->
+    <div class="calc-panel">
+      <div class="cp-hdr"><div class="cp-dot" style="background:var(--bev)"></div>计算过程（逐步展开）</div>
+      <div id="calc_out">
+        <div class="ph"><div class="ph-ico">🔢</div>点击左侧「开始逐步计算」</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let fixMode='r1'; // 'r1' | 'r2'
+const V={i0:4.1, K:1.35, r1:38, r2:156, d:24};
+
+// ═══════════════════════════════════════════
+//  SLIDER SYNC
+// ═══════════════════════════════════════════
+function syncN(k,v){ document.getElementById('n_'+k).value=parseFloat(v); fillSl('sl_'+k); }
+function syncS(k,v){ const sl=document.getElementById('sl_'+k); if(sl){sl.value=parseFloat(v); fillSl('sl_'+k);} }
+function fillSl(id){
+  const sl=document.getElementById(id); if(!sl) return;
+  const pct=100*(sl.value-sl.min)/(sl.max-sl.min);
+  sl.style.setProperty('--pct',pct+'%');
+}
+
+function setFixMode(m){
+  fixMode=m;
+  const actSty={borderColor:'var(--bev)',background:'#001828',color:'var(--bev)'};
+  const offSty={borderColor:'var(--rule)',background:'var(--surf2)',color:'var(--ink3)'};
+  Object.assign(document.getElementById('fix_r1').style, m==='r1'?actSty:offSty);
+  Object.assign(document.getElementById('fix_r2').style, m==='r2'?actSty:offSty);
+  document.getElementById('r1_row').style.display = m==='r1'?'block':'none';
+  document.getElementById('r2_row').style.display = m==='r2'?'block':'none';
+  go();
+}
+
+function loadPreset(i0,K,r1){
+  V.i0=i0; V.K=K; V.r1=r1;
+  ['i0','K','r1'].forEach(k=>{
+    document.getElementById('n_'+k).value=V[k];
+    document.getElementById('sl_'+k).value=V[k];
+    fillSl('sl_'+k);
+  });
+  setFixMode('r1');
+  go();
+}
+
+// ═══════════════════════════════════════════
+//  MAIN CALCULATION
+// ═══════════════════════════════════════════
+function go(){
+  V.i0 = parseFloat(document.getElementById('n_i0').value)||V.i0;
+  V.K  = parseFloat(document.getElementById('n_K').value)||V.K;
+  V.d  = parseFloat(document.getElementById('n_d').value)||V.d;
+
+  let hyp_r1, hyp_r2, bev_r1, bev_r2;
+
+  if(fixMode==='r1'){
+    V.r1 = parseFloat(document.getElementById('n_r1').value)||V.r1;
+    // Bevel: i0 = r2/r1  → r2_bev = i0 * r1
+    bev_r1 = V.r1;
+    bev_r2 = V.i0 * V.r1;
+    // Hypoid: i0 = K * r2/r1 → r2_hyp = i0 * r1 / K
+    hyp_r1 = V.r1;
+    hyp_r2 = V.i0 * V.r1 / V.K;
+  } else {
+    V.r2 = parseFloat(document.getElementById('n_r2').value)||V.r2;
+    // Fix r2: BOTH gears have the SAME ring gear (driven gear) radius = V.r2
+    // The difference shows up entirely in the PINION (r1)
+    //
+    // Bevel:  i0  = r2/r1_bev   → r1_bev = r2 / i0
+    // Hypoid: i0  = K·r2/r1_hyp → r1_hyp = K·r2 / i0   (K times larger pinion)
+    bev_r2 = V.r2;
+    bev_r1 = V.r2 / V.i0;
+    hyp_r2 = V.r2;               // same ring gear
+    hyp_r1 = V.K * V.r2 / V.i0; // larger pinion → better shaft stiffness
+  }
+
+  const hyp_i0 = V.K * hyp_r2 / hyp_r1;
+  const bev_i0 = bev_r2 / bev_r1;
+
+  const hyp_h = hyp_r2 + V.d;  // axle housing bottom
+  const bev_h = bev_r2 + V.d;
+
+  // Update K UI
+  const kPct = (V.K-1.10)/(1.60-1.10)*100;
+  document.getElementById('k_bar').style.width = kPct+'%';
+  document.getElementById('k_show').textContent = V.K.toFixed(2);
+  document.getElementById('k_pct_text').textContent = (100/V.K).toFixed(1)+'%';
+  document.getElementById('k_r1_text').textContent = V.K.toFixed(2)+'倍';
+
+  // Update comparison cards
+  const fmt=(v,u)=>`${v.toFixed(1)} ${u}`;
+  document.getElementById('v_hyp_i0').textContent = hyp_i0.toFixed(3);
+  document.getElementById('v_hyp_r1').textContent = fmt(hyp_r1,'mm');
+  document.getElementById('v_hyp_r2').textContent = fmt(hyp_r2,'mm');
+  document.getElementById('v_hyp_d2').textContent = fmt(hyp_r2*2,'mm');
+  document.getElementById('v_hyp_h').textContent  = fmt(hyp_h,'mm');
+  document.getElementById('v_bev_i0').textContent = bev_i0.toFixed(3);
+  document.getElementById('v_bev_r1').textContent = fmt(bev_r1,'mm');
+  document.getElementById('v_bev_r2').textContent = fmt(bev_r2,'mm');
+  document.getElementById('v_bev_d2').textContent = fmt(bev_r2*2,'mm');
+  document.getElementById('v_bev_h').textContent  = fmt(bev_h,'mm');
+
+  // Deltas
+  const dr2 = bev_r2 - hyp_r2;
+  const dh  = bev_h  - hyp_h;
+  const dr1 = hyp_r1 - bev_r1;
+  document.getElementById('d_dr2').textContent  = `节省 ${dr2.toFixed(1)} mm`;
+  document.getElementById('d_dd2').textContent  = `节省 ${(dr2*2).toFixed(1)} mm`;
+  document.getElementById('d_ratio').textContent= `${(bev_r2/hyp_r2).toFixed(3)} = K`;
+  document.getElementById('d_dh').textContent   = `+${dh.toFixed(1)} mm`;
+  document.getElementById('d_dr1').textContent  = dr1>=0?`+${dr1.toFixed(1)} mm`:`${dr1.toFixed(1)} mm`;
+
+  // Equivalent ratio analysis (at current r1, what i0 each gives)
+  const base_ratio = fixMode==='r1' ? (V.r1>0?(bev_r2/bev_r1):0) : (bev_r2/bev_r1);
+  document.getElementById('d_base_ratio').textContent = base_ratio.toFixed(3);
+  document.getElementById('d_bev_eq').textContent = bev_i0.toFixed(3);
+  document.getElementById('d_hyp_eq').textContent = hyp_i0.toFixed(3);
+
+  // Draw all charts
+  drawGears(hyp_r1, hyp_r2, bev_r1, bev_r2);
+  drawAxle(hyp_r2, bev_r2, V.d);
+  drawPinion(hyp_r1, bev_r1);
+}
+
+// ═══════════════════════════════════════════
+//  DRAW: GEAR SIZE COMPARISON
+// ═══════════════════════════════════════════
+function drawGears(h_r1, h_r2, b_r1, b_r2){
+  const cv=document.getElementById('cv_gears');
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.offsetWidth||600, H=300;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle='#060e18'; ctx.fillRect(0,0,W,H);
+
+  // Ground line sits high enough to leave 70px below for labels + ground text
+  const GR = H - 70; // ground Y = 230
+
+  // Scale: largest circle fills from topMargin(20) to GR — radius = (GR-20)/2
+  const maxR = Math.max(h_r2, b_r2);
+  const maxPR = (GR - 20) / 2; // max pixel radius for the largest gear
+  const scale = Math.min(maxPR / maxR, (W * 0.20) / maxR);
+
+  // Ground line
+  ctx.strokeStyle='#1a3050'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0,GR); ctx.lineTo(W,GR); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#2a4060'; ctx.font='12px JetBrains Mono';
+  ctx.textAlign='left'; ctx.fillText('地面参考线', 6, GR+16);
+
+  // Helper: draw a gear circle
+  // For bottom-touching circles: cy = GR - r*scale, so cy+pr = GR always.
+  // Labels end up at GR+18 and GR+34 — always within H.
+  function drawGearCircle(cx, cy, r, color, label, sub){
+    const pr=r*scale;
+    const grd=ctx.createRadialGradient(cx,cy,pr*0.6,cx,cy,pr*1.1);
+    grd.addColorStop(0, color+'22'); grd.addColorStop(1, 'transparent');
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(cx,cy,pr*1.2,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,pr,0,Math.PI*2);
+    ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle=color+'18'; ctx.fill();
+    ctx.strokeStyle=color+'80'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx-8,cy); ctx.lineTo(cx+8,cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,cy-8); ctx.lineTo(cx,cy+8); ctx.stroke();
+    ctx.strokeStyle=color+'60'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+pr,cy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=color; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='left'; ctx.fillText(`r=${r.toFixed(1)}mm`, cx+pr*0.3, cy-4);
+    // Title and sub below bottom edge — for ground-touching circles this is GR+18/GR+34
+    ctx.fillStyle=color; ctx.font='bold 13px Noto Sans SC,sans-serif';
+    ctx.textAlign='center'; ctx.fillText(label, cx, cy+pr+18);
+    ctx.fillStyle=color+'99'; ctx.font='12px JetBrains Mono';
+    ctx.fillText(sub, cx, cy+pr+34);
+  }
+
+  // ── 双曲面从动轮 (bottom-touching) ──
+  const cx1 = W*0.22;
+  const cy1 = GR - (h_r2*scale);
+  drawGearCircle(cx1, cy1, h_r2, '#f0a030', '双曲面从动轮', `2r₂=${(h_r2*2).toFixed(1)}mm`);
+
+  // ── 弧齿锥从动轮 (bottom-touching) ──
+  const cx2 = W*0.50;
+  const cy2 = GR - (b_r2*scale);
+  drawGearCircle(cx2, cy2, b_r2, '#2ec8e8', '弧齿锥从动轮', `2r₂=${(b_r2*2).toFixed(1)}mm`);
+
+  // ── Δr₂ 差值标注 ──
+  const dr2 = b_r2 - h_r2;
+  if(dr2>0.5){
+    const xa=cx1, ya=cy1-(h_r2*scale);
+    const yb=cy2-(b_r2*scale);
+    ctx.strokeStyle='#38e080'; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(xa,ya); ctx.lineTo(xa,yb); ctx.stroke();
+    ctx.setLineDash([]);
+    const mid=(ya+yb)/2;
+    ctx.fillStyle='#38e080'; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='right';
+    ctx.fillText(`Δr₂ = ${dr2.toFixed(1)} mm`, xa-6, mid+4);
+  }
+
+  // ── 右侧：主动轮对比（centered vertically, not ground-touching） ──
+  // Place them with enough horizontal gap between each other
+  const sc1 = h_r1*scale, sc2 = b_r1*scale;
+  const pinCY = GR / 2; // vertical center of upper area
+  const pin1x = W*0.76;
+  const pin2x = pin1x + sc1 + sc2 + 28; // guaranteed gap
+  // Only draw if they fit within canvas width
+  if(pin2x + sc2 + 4 < W){
+    drawGearCircle(pin1x, pinCY, h_r1, '#f0a030', '双曲面主动轮', `r₁=${h_r1.toFixed(1)}mm`);
+    drawGearCircle(pin2x, pinCY, b_r1, '#2ec8e8', '弧齿锥主动轮', `r₁=${b_r1.toFixed(1)}mm`);
+    ctx.fillStyle='#38e08080'; ctx.font='12px Noto Sans SC'; ctx.textAlign='center';
+    ctx.fillText('主动轮对比', (pin1x+pin2x)/2, pinCY - Math.max(sc1,sc2) - 12);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  DRAW: AXLE CROSS-SECTION
+// ═══════════════════════════════════════════
+function drawAxle(h_r2, b_r2, delta){
+  const cv=document.getElementById('cv_axle');
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.offsetWidth||600, H=270;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle='#060e18'; ctx.fillRect(0,0,W,H);
+
+  const h_h=h_r2+delta;
+  const b_h=b_r2+delta;
+
+  const maxH=Math.max(h_h,b_h)*1.15;
+  // Keep scale calibrated to drawing area above GY (same as original H=200 formula)
+  // so visual size is unchanged; extra H gives room below GY for labels.
+  const GY = 185; // fixed ground Y, leaves ~85px below for text + ground strip
+  const sc=Math.min((GY-20)/maxH, (W*0.3)/Math.max(h_r2,b_r2));
+
+  // Ground
+  ctx.fillStyle='#1a3050';
+  ctx.fillRect(0,GY,W,H-GY);
+  ctx.strokeStyle='#2a5080'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,GY); ctx.lineTo(W,GY); ctx.stroke();
+  ctx.fillStyle='#3a6080'; ctx.font='12px JetBrains Mono';
+  ctx.textAlign='center'; ctx.fillText('地面 Road Surface', W/2, GY+18);
+
+  function drawAxleCross(cx, r2, deltaH, color, label){
+    const housing_r=r2+deltaH;
+    const axle_y=GY-(housing_r*sc);
+    const gear_r=r2*sc;
+    const hous_r=housing_r*sc;
+
+    ctx.beginPath(); ctx.arc(cx,axle_y,hous_r,0,Math.PI*2);
+    ctx.strokeStyle=color+'50'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath(); ctx.arc(cx,axle_y,gear_r,0,Math.PI*2);
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle=color+'20'; ctx.fill();
+
+    ctx.beginPath(); ctx.arc(cx,axle_y,4,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.fill();
+
+    const bottomY=axle_y+hous_r;
+    ctx.strokeStyle='#38e080'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx+gear_r+10,GY); ctx.lineTo(cx+gear_r+10,bottomY); ctx.stroke();
+    [[GY,1],[bottomY,-1]].forEach(([y,dir])=>{
+      ctx.beginPath(); ctx.moveTo(cx+gear_r+10,y); ctx.lineTo(cx+gear_r+6,y+dir*6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx+gear_r+10,y); ctx.lineTo(cx+gear_r+14,y+dir*6); ctx.stroke();
+    });
+    ctx.fillStyle='#38e080'; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='left';
+    const midY=(GY+bottomY)/2;
+    ctx.fillText(`h=${housing_r.toFixed(1)}`, cx+gear_r+16, midY+4);
+
+    // Labels — drawn relative to GY so they always land in the reserved strip below
+    ctx.fillStyle=color; ctx.font='bold 13px Noto Sans SC,sans-serif';
+    ctx.textAlign='center'; ctx.fillText(label, cx, GY+36);
+    ctx.fillStyle=color+'90'; ctx.font='11px JetBrains Mono';
+    ctx.fillText(`r₂=${r2.toFixed(1)}mm`, cx, GY+52);
+  }
+
+  drawAxleCross(W*0.28, h_r2, delta, '#f0a030', '双曲面');
+  drawAxleCross(W*0.62, b_r2, delta, '#2ec8e8', '弧齿锥');
+
+  const hyp_bottom = GY - (h_r2+delta)*sc;
+  const bev_bottom = GY - (b_r2+delta)*sc;
+  const dh = (b_r2-h_r2)*sc;
+  if(dh>4){
+    const lx=W*0.45;
+    ctx.strokeStyle='#38e08060'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(W*0.30,hyp_bottom); ctx.lineTo(lx,hyp_bottom); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W*0.58,bev_bottom); ctx.lineTo(lx,bev_bottom); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#38e080'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(lx,hyp_bottom); ctx.lineTo(lx,bev_bottom); ctx.stroke();
+    ctx.fillStyle='#38e080'; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='center';
+    ctx.fillText(`↑${(b_r2-h_r2).toFixed(1)}mm`, lx, (hyp_bottom+bev_bottom)/2+4);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  DRAW: PINION COMPARISON
+// ═══════════════════════════════════════════
+function drawPinion(h_r1, b_r1){
+  const cv=document.getElementById('cv_pinion');
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.offsetWidth||600, H=230;
+  cv.width=W*dpr; cv.height=H*dpr;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle='#060e18'; ctx.fillRect(0,0,W,H);
+
+  const maxR=Math.max(h_r1,b_r1);
+  // Scale: max circle radius ≤ (H/2 - 40) so labels at cy+pr+34 stay within H
+  const maxPR = H/2 - 42;
+  const sc = Math.min(maxPR/maxR, (W*0.12)/maxR);
+  const cy = H/2;
+
+  // Grid lines
+  ctx.strokeStyle='#102030'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+
+  function drawPin(cx, r, color, label, note){
+    const pr=r*sc;
+    ctx.fillStyle='#152030'; ctx.beginPath();
+    ctx.roundRect(cx-pr*0.45, cy-H*0.38, pr*0.9, H*0.76, 4); ctx.fill();
+    ctx.strokeStyle=color+'40'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(cx-pr*0.45, cy-H*0.38, pr*0.9, H*0.76, 4); ctx.stroke();
+    const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,pr);
+    grd.addColorStop(0,color+'50'); grd.addColorStop(1,color+'18');
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(cx,cy,pr,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(cx,cy,3,0,Math.PI*2); ctx.fill();
+    // Labels below — cy+pr+18 and cy+pr+34 are always ≤ cy+maxPR+34 = H/2+H/2-42+34-8 = H-16 < H ✓
+    ctx.fillStyle=color; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='center'; ctx.fillText(`r₁=${r.toFixed(1)}mm`, cx, cy+pr+18);
+    ctx.fillStyle=color+'90'; ctx.font='12px Noto Sans SC,sans-serif';
+    ctx.fillText(label, cx, cy+pr+34);
+    // Note above
+    ctx.fillStyle=color+'70'; ctx.font='11px JetBrains Mono';
+    ctx.fillText(note, cx, cy-pr-8);
+  }
+
+  const dr1=h_r1-b_r1;
+  const dr1pct=b_r1>0?(dr1/b_r1*100):0;
+
+  // Dynamic x positions: guarantee edge-to-edge gap ≥ 30px between circles
+  const hcx = W*0.20;
+  const hyp_pr = h_r1*sc;
+  const bev_pr = b_r1*sc;
+  const minGap = 36;
+  const rawBcx = hcx + hyp_pr + bev_pr + minGap;
+  // Bar chart uses right portion; cap bcx so circles don't push into it
+  const barStart = W*0.76;
+  const bcx = Math.min(Math.max(rawBcx, W*0.48), barStart - bev_pr - 16);
+
+  drawPin(hcx, h_r1, '#f0a030', '双曲面主动轮', '轴颈更粗 刚度更高');
+  drawPin(bcx, b_r1, '#2ec8e8', '弧齿锥主动轮', '轴颈较细');
+
+  // Advantage bars on right
+  if(dr1>0.1){
+    const bx=barStart;
+    const bw=W-bx-8;
+    ctx.fillStyle='#1a2e40'; ctx.roundRect(bx,20,bw,H-40,4); ctx.fill();
+    const barH=(H-60);
+    const hBarH=barH*(h_r1/Math.max(h_r1,b_r1));
+    const bBarH=barH*(b_r1/Math.max(h_r1,b_r1));
+    const barW=bw*0.28;
+    ctx.fillStyle='#f0a030'; ctx.beginPath();
+    ctx.roundRect(bx+bw*0.10, 30+barH-hBarH, barW, hBarH, 3); ctx.fill();
+    ctx.fillStyle='#2ec8e8'; ctx.beginPath();
+    ctx.roundRect(bx+bw*0.10+barW+5, 30+barH-bBarH, barW, bBarH, 3); ctx.fill();
+    ctx.fillStyle='#38e080'; ctx.font='bold 12px JetBrains Mono';
+    ctx.textAlign='center';
+    ctx.fillText(`+${dr1pct.toFixed(1)}%`, bx+bw/2, H-22);
+    ctx.fillStyle='#456080'; ctx.font='11px Noto Sans SC';
+    ctx.fillText('主动轮优势', bx+bw/2, H-8);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+['sl_i0','sl_K','sl_r1','sl_r2','sl_d'].forEach(id=>fillSl(id));
+setFixMode('r1');
+go();
+window.addEventListener('resize',()=>go());
+
+// ══════════════════════════════════════════════════════
+//  ★ STEP CALCULATOR — 步骤计算器
+//  完全独立，不使用上方比较面板的任何变量/DOM
+// ══════════════════════════════════════════════════════
+let cMode = 'hyp';  // 'hyp' | 'bev' | 'both'
+
+function cSetMode(m){
+  cMode = m;
+  const styles = {
+    hyp:  {hyp:'m-hyp', bev:'m-off',  both:'m-off'},
+    bev:  {hyp:'m-off', bev:'m-bev',  both:'m-off'},
+    both: {hyp:'m-off', bev:'m-off',  both:'m-both'},
+  };
+  document.getElementById('cb_hyp').className  = 'mbt ' + styles[m].hyp;
+  document.getElementById('cb_bev').className  = 'mbt ' + styles[m].bev;
+  document.getElementById('cb_both').className = 'mbt ' + styles[m].both;
+  // β inputs only needed for hypoid / both
+  document.getElementById('ci_betas').style.display = (m === 'bev') ? 'none' : 'block';
+  cClearOut();
+}
+
+function cClearOut(){
+  document.getElementById('calc_out').innerHTML =
+    '<div class="ph"><div class="ph-ico">✏️</div>参数已更改，请重新点击「开始逐步计算」</div>';
+}
+
+function cf4(n){ return parseFloat(n.toFixed(4)); }
+function cfd(d){ return d.toFixed(2) + '°'; }
+function ccos(d){ return Math.cos(d * Math.PI / 180); }
+
+function cCalc(){
+  const r1 = parseFloat(document.getElementById('ci_r1').value);
+  const r2 = parseFloat(document.getElementById('ci_r2').value);
+  const b1 = parseFloat(document.getElementById('ci_b1').value);
+  const b2 = parseFloat(document.getElementById('ci_b2').value);
+
+  if(isNaN(r1)||r1<=0||isNaN(r2)||r2<=0){
+    document.getElementById('calc_out').innerHTML =
+      '<div class="ph"><div class="ph-ico">⚠️</div>r₁ 和 r₂ 必须填写正数</div>'; return;
+  }
+  if(cMode !== 'bev' && (isNaN(b1)||isNaN(b2))){
+    document.getElementById('calc_out').innerHTML =
+      '<div class="ph"><div class="ph-ico">⚠️</div>请填写 β₁ 和 β₂</div>'; return;
+  }
+
+  let html = '';
+
+  // ── 双曲面 steps ──────────────────────────────────
+  function hypSteps(){
+    const cos1 = ccos(b1), cos2 = ccos(b2);
+    const K    = cos2 / cos1;
+    const i0h  = K * r2 / r1;
+    const warnH = (b1 <= b2)
+      ? `<div class="warn-box">⚠️ 当前 β₁(${cfd(b1)}) ≤ β₂(${cfd(b2)})，K = ${cf4(K)} ≤ 1，不符合双曲面设计规范（需 β₁ &gt; β₂）</div>`
+      : '';
+    return {K, i0h, warnH, html:`
+      ${warnH}
+      <div class="sb s-hyp">
+        <div class="sh"><div class="sn sn-h">①</div>
+          <div class="sd">计算双曲面系数 K = cosβ₂ / cosβ₁</div></div>
+        <div class="sf">K = cosβ₂ / cosβ₁ &nbsp; (β₁ &gt; β₂ → K &gt; 1)</div>
+        <div class="sw">
+          β₁ = <b>${cfd(b1)}</b>&emsp;cosβ₁ = <b>${cos1.toFixed(6)}</b><br>
+          β₂ = <b>${cfd(b2)}</b>&emsp;cosβ₂ = <b>${cos2.toFixed(6)}</b><br>
+          <br>
+          K = ${cos2.toFixed(6)} / ${cos1.toFixed(6)} = <span class="hy">${cf4(K)}</span>
+        </div>
+        <div class="rb"><span class="rl">K =</span><span class="rv hy">${cf4(K)}</span></div>
+      </div>
+      <div class="sb s-hyp">
+        <div class="sh"><div class="sn sn-h">②</div>
+          <div class="sd">双曲面传动比 i₀h（式5-2）</div></div>
+        <div class="sf">i₀h = K · r₂ / r₁ = (r₂·cosβ₂) / (r₁·cosβ₁)</div>
+        <div class="sw">
+          K = <b>${cf4(K)}</b>，r₂ = <b>${r2} mm</b>，r₁ = <b>${r1} mm</b><br>
+          <br>
+          i₀h = ${cf4(K)} × ${r2} / ${r1}<br>
+              = ${cf4(K)} × ${cf4(r2/r1)}<br>
+              = <span class="hy">${cf4(i0h)}</span>
+        </div>
+        <div class="rb"><span class="rl">i₀h（双曲面）=</span><span class="rv hy">${cf4(i0h)}</span></div>
+      </div>`
+    };
+  }
+
+  // ── 弧齿锥 steps ──────────────────────────────────
+  function bevSteps(){
+    const i0t = r2 / r1;
+    return {i0t, html:`
+      <div class="sb s-bev">
+        <div class="sh"><div class="sn sn-b">③</div>
+          <div class="sd">弧齿锥传动比 i₀t（式5-3）</div></div>
+        <div class="sf">i₀t = r₂ / r₁ &nbsp; (β₁ = β₂，K = 1，相交轴传动)</div>
+        <div class="sw">
+          r₂ = <b>${r2} mm</b>，r₁ = <b>${r1} mm</b><br>
+          <br>
+          i₀t = ${r2} / ${r1} = <span class="bv">${cf4(i0t)}</span>
+        </div>
+        <div class="rb"><span class="rl">i₀t（弧齿锥）=</span><span class="rv bv">${cf4(i0t)}</span></div>
+      </div>`
+    };
+  }
+
+  if(cMode === 'hyp'){
+    const h = hypSteps();
+    html = h.html + `
+      <div class="sum-tbl">
+        <div class="str"><span>输入 r₁, r₂</span><span style="color:var(--ink2)">${r1} mm，${r2} mm</span></div>
+        <div class="str"><span>螺旋角 β₁, β₂</span><span style="color:var(--ink2)">${cfd(b1)}，${cfd(b2)}</span></div>
+        <div class="str"><span>K</span><span style="color:var(--hyp)">${cf4(h.K)}</span></div>
+        <div class="str"><span>i₀h（双曲面，式5-2）</span><span style="color:var(--hyp2);font-size:1.1rem">${cf4(h.i0h)}</span></div>
+      </div>`;
+  }
+  else if(cMode === 'bev'){
+    const b = bevSteps();
+    html = b.html + `
+      <div class="sum-tbl">
+        <div class="str"><span>输入 r₁, r₂</span><span style="color:var(--ink2)">${r1} mm，${r2} mm</span></div>
+        <div class="str"><span>i₀t（弧齿锥，式5-3）</span><span style="color:var(--bev2);font-size:1.1rem">${cf4(b.i0t)}</span></div>
+      </div>`;
+  }
+  else { // both
+    const h = hypSteps();
+    const b = bevSteps();
+    const delta = h.i0h - b.i0t;
+    const pct   = b.i0t > 0 ? delta / b.i0t * 100 : 0;
+    html = h.html + b.html + `
+      <div class="sb s-sum">
+        <div class="sh"><div class="sn sn-s">✓</div>
+          <div class="sd">汇总对比</div></div>
+        <div class="sum-tbl">
+          <div class="str"><span>r₁ / r₂</span><span style="color:var(--ink2)">${r1} mm / ${r2} mm</span></div>
+          <div class="str"><span>β₁ / β₂</span><span style="color:var(--ink2)">${cfd(b1)} / ${cfd(b2)}</span></div>
+          <div class="str"><span>K（双曲面系数）</span><span style="color:var(--hyp)">${cf4(h.K)}</span></div>
+          <div class="str"><span>① i₀h 双曲面（式5-2）</span><span style="color:var(--hyp2);font-size:1.1rem">${cf4(h.i0h)}</span></div>
+          <div class="str"><span>③ i₀t 弧齿锥（式5-3）</span><span style="color:var(--bev2);font-size:1.1rem">${cf4(b.i0t)}</span></div>
+          <div class="str"><span>传动比差值 Δi = i₀h − i₀t</span>
+            <span style="color:#38e080">+${cf4(delta)} &nbsp;(+${pct.toFixed(2)}%)</span></div>
+          <div class="str"><span>验证：i₀h / i₀t = K？</span>
+            <span style="color:var(--hyp)">${cf4(h.i0h/b.i0t)} ≈ ${cf4(h.K)} ✓</span></div>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('calc_out').innerHTML = html;
+}
+
+// 默认选中"两者对比"并展示提示
+cSetMode('both');
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+if (e.key === 'F12' || 
+(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+(e.ctrlKey && e.key === 'U') ||
+(e.ctrlKey && e.key === 'S')) {
+e.preventDefault();
+return false;
+}
+});
+
+</script>
+<script>
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+        (e.ctrlKey && e.key === 'U') ||
+        (e.ctrlKey && e.key === 'S')) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+</body>
+</html>
