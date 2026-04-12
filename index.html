@@ -21,7 +21,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 
 /* ══ STEP CALCULATOR (added) ══ */
-.calc-wrap{background:#040c18;border-top:2px solid #1e3550;padding:24px 28px 32px}
+.calc-wrap{background:#040c18;border-top:2px solid #1e3550;padding:16px 14px 24px}
+@media(min-width:700px){.calc-wrap{padding:24px 28px 32px}}
 .calc-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;color:#fff;
   display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
 .calc-tag{font-family:var(--mono);font-size:.75rem;font-weight:400;
@@ -86,7 +87,8 @@
 .str span:first-child{color:var(--ink3)}.str span:last-child{font-family:var(--mono);font-weight:700}
 .warn-box{background:#1a0900;border:1px solid #c04000;border-radius:var(--r);
   padding:7px 10px;margin-top:4px;font-size:.82rem;color:#ff8844}
-html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;min-height:100%}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100%;-webkit-text-size-adjust:100%}
+input[type="number"],.num,.ii{font-size:16px!important}/* prevent iOS zoom */
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:#1e3550;border-radius:2px}
@@ -94,37 +96,56 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-siz
 /* ── HEADER ── */
 .hdr{
   background:linear-gradient(135deg,#040a14,#091828);
-  border-bottom:1px solid #152840;padding:14px 26px;
-  display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:50;
+  border-bottom:1px solid #152840;padding:10px 14px;
+  display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;
+  flex-wrap:wrap;
 }
-.hdr-icon{font-size:1.9rem;filter:drop-shadow(0 0 14px rgba(240,160,48,.5))}
-.hdr h1{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:#fff}
-.hdr-sub{font-size:.88rem;color:rgba(255,255,255,.45);margin-top:2px;font-family:var(--mono)}
-.hdr-badges{margin-left:auto;display:flex;gap:8px}
-.hdr-badge{padding:5px 14px;border-radius:20px;font-family:var(--mono);font-size:.9rem;font-weight:700}
+.hdr-icon{font-size:1.5rem;filter:drop-shadow(0 0 14px rgba(240,160,48,.5));flex-shrink:0}
+.hdr-text{flex:1;min-width:0}
+.hdr h1{font-family:var(--serif);font-size:.95rem;font-weight:700;color:#fff;line-height:1.3}
+.hdr-sub{font-size:.72rem;color:rgba(255,255,255,.45);margin-top:2px;font-family:var(--mono);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-badges{display:flex;gap:6px;flex-wrap:wrap}
+.hdr-badge{padding:4px 10px;border-radius:20px;font-family:var(--mono);font-size:.78rem;font-weight:700}
 .hdr-badge.hyp{background:var(--hyp-bg);border:1px solid var(--hyp);color:var(--hyp)}
 .hdr-badge.bev{background:var(--bev-bg);border:1px solid var(--bev);color:var(--bev)}
+@media(min-width:700px){
+  .hdr{flex-wrap:nowrap;padding:14px 26px}
+  .hdr-icon{font-size:1.9rem}
+  .hdr h1{font-size:1.15rem}
+  .hdr-sub{font-size:.88rem}
+  .hdr-badges{margin-left:auto}
+}
 
 /* ── FORMULA BANNER ── */
-.fmls{display:grid;grid-template-columns:1fr 40px 1fr;gap:0;
-  background:#060e18;border-bottom:1px solid var(--rule);padding:10px 26px;gap:10px}
-.fml-card{background:var(--surf);border-radius:var(--r2);padding:10px 16px;
-  display:flex;align-items:center;gap:12px}
+.fmls{display:flex;flex-direction:column;
+  background:#060e18;border-bottom:1px solid var(--rule);padding:10px 14px;gap:8px}
+.fml-card{background:var(--surf);border-radius:var(--r2);padding:10px 14px;
+  display:flex;align-items:flex-start;gap:12px}
 .fml-card.hyp{border:1px solid var(--hyp-dim);border-left:3px solid var(--hyp)}
 .fml-card.bev{border:1px solid var(--bev-dim);border-left:3px solid var(--bev)}
-.fml-label{font-size:.84rem;font-weight:700;letter-spacing:.06em;margin-bottom:3px}
+.fml-label{font-size:.82rem;font-weight:700;letter-spacing:.06em;margin-bottom:3px}
 .fml-label.hyp{color:var(--hyp)}.fml-label.bev{color:var(--bev)}
-.fml-eq{font-family:var(--mono);font-size:1.05rem;color:var(--ink);white-space:nowrap}
+.fml-eq{font-family:var(--mono);font-size:.9rem;color:var(--ink);word-break:break-all}
 .fml-eq b{font-weight:700}
 .fml-eq .hyp{color:var(--hyp)}.fml-eq .bev{color:var(--bev)}
 .fml-sep{display:flex;align-items:center;justify-content:center;
-  font-size:.95rem;color:var(--ink3)}
+  font-size:.95rem;color:var(--ink3);padding:2px 0}
+@media(min-width:700px){
+  .fmls{display:grid;grid-template-columns:1fr 40px 1fr;flex-direction:unset;padding:10px 26px;gap:10px}
+  .fml-eq{font-size:1.05rem;word-break:normal}
+}
 
 /* ── MAIN LAYOUT ── */
-.main{display:grid;grid-template-columns:320px 1fr 320px;gap:0;min-height:calc(100vh - 110px)}
-.panel{padding:14px;overflow-y:auto;background:#09141e}
-.panel.mid{background:var(--bg);border-left:1px solid var(--rule);border-right:1px solid var(--rule);
-  display:flex;flex-direction:column;gap:14px;padding:16px}
+.main{display:flex;flex-direction:column;min-height:0}
+.panel{padding:12px;background:#09141e}
+.panel.mid{background:var(--bg);border-top:1px solid var(--rule);
+  display:flex;flex-direction:column;gap:12px;padding:12px}
+@media(min-width:900px){
+  .main{display:grid;grid-template-columns:300px 1fr 300px;min-height:calc(100vh - 130px)}
+  .panel{padding:14px;overflow-y:auto}
+  .panel.mid{border-top:none;border-left:1px solid var(--rule);border-right:1px solid var(--rule);gap:14px;padding:16px}
+}
 
 /* ── INPUTS ── */
 .group{background:var(--surf);border:1px solid var(--rule);border-radius:var(--r2);overflow:hidden;margin-bottom:10px}
@@ -142,14 +163,15 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-siz
   outline:none;cursor:pointer}
 .sl::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
   background:var(--sl-col,#4da8ff);box-shadow:0 0 8px color-mix(in srgb,var(--sl-col,#4da8ff) 60%,transparent);cursor:pointer}
-.num{width:78px;background:#080f1a;border:1px solid var(--rule);border-radius:var(--r);
-  padding:5px 7px;font-family:var(--mono);font-size:1rem;font-weight:700;
-  color:var(--sl-col,#4da8ff);text-align:center;outline:none}
+.num{width:68px;background:#080f1a;border:1px solid var(--rule);border-radius:var(--r);
+  padding:5px 5px;font-family:var(--mono);font-size:.9rem;font-weight:700;
+  color:var(--sl-col,#4da8ff);text-align:center;outline:none;min-width:0}
 .num:focus{border-color:var(--sl-col,#4da8ff)}
 .range-hint{display:flex;justify-content:space-between;font-size:.76rem;color:var(--ink3);font-family:var(--mono);margin-top:3px}
 
 /* ── COMPARISON CARDS ── */
-.cmp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-row{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:480px){.cmp-row{grid-template-columns:1fr 1fr}}
 .cmp-card{border-radius:var(--r2);padding:13px 14px}
 .cmp-card.hyp{background:linear-gradient(135deg,#120900,#1a1200);border:1px solid var(--hyp-dim)}
 .cmp-card.bev{background:linear-gradient(135deg,#001020,#001828);border:1px solid var(--bev-dim)}
@@ -214,7 +236,7 @@ user-select: none
 <!-- ═══ HEADER ═══ -->
 <div class="hdr">
   <div class="hdr-icon">⚙️</div>
-  <div>
+  <div class="hdr-text">
     <h1>双曲面齿轮 vs 弧齿锥齿轮 — 主减速比对比分析</h1>
     <div class="hdr-sub">式5-2 · 式5-3 · 传动比 · 齿轮尺寸 · 离地间隙 · 综合性能 · 《汽车设计》第6版</div>
   </div>
@@ -232,11 +254,11 @@ user-select: none
       <div class="fml-eq">
         i₀h = F₂r₂/(F₁r₁) = (r₂cosβ₂)/(r₁cosβ₁) = <b class="hyp">K·r₂/r₁</b>
       </div>
-      <div style="font-size:.8rem;color:var(--ink3);margin-top:6px;font-family:var(--mono);line-height:1.9">
+      <div style="font-size:.72rem;color:var(--ink3);margin-top:6px;font-family:var(--mono);line-height:1.8;word-break:break-word">
         K = cosβ₂/cosβ₁ &gt; 1（β₁&gt;β₂），典型值 1.25 ~ 1.50<br>
         <span style="color:var(--hyp)">双曲面：</span>β₁（主动轮）45°~55°，β₂（从动轮）25°~35°<br>
-        <span style="color:#aaa">β₁=45°, β₂=27° → K≈1.25 &nbsp;|&nbsp; β₁=50°, β₂=30° → K≈1.35 &nbsp;|&nbsp; β₁=55°, β₂=33° → K≈1.50</span><br>
-        <span style="color:var(--bev)">弧齿锥：</span>β₁ = β₂ = 25°~35°（共轴，螺旋角相等），K = 1
+        <span style="color:#aaa">β₁=45°, β₂=27° → K≈1.25 &nbsp;|&nbsp; β₁=50°, β₂=30° → K≈1.35</span><br>
+        <span style="color:var(--bev)">弧齿锥：</span>β₁ = β₂（螺旋角相等），K = 1
       </div>
     </div>
   </div>
